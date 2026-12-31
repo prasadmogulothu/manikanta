@@ -496,11 +496,10 @@
 .privacy h1 { margin:0 0 16px; font-size:28px; }
 .privacy p { margin:0 0 14px; line-height:1.75; }
 
-/* View all: a category's link to its own page, above and below its products on the home page. */
-.view-all { display:flex; justify-content:flex-end; }
-.view-all a { display:inline-flex; align-items:center; min-height:44px; padding:8px 18px; border-radius:999px;
+/* View all: a category's link to its own page, beside its name on the home page. */
+.view-all { flex:none; display:inline-flex; align-items:center; min-height:44px; padding:8px 18px; border-radius:999px;
   border:1px solid var(--accent); color:var(--accent); font-weight:700; font-size:15px; text-decoration:none; }
-.view-all a:hover { background:var(--accent); color:var(--accent-ink); }
+.view-all:hover { background:var(--accent); color:var(--accent-ink); }
 
 /* Category pages: every category one tap away. */
 .cat-nav { display:flex; gap:8px; overflow-x:auto; padding-top:20px; padding-bottom:4px; }
@@ -512,16 +511,52 @@
 
 /* Tighter section spacing below the hero. `main .sec` outranks a template's own `.sec` padding;
    `main.sec` is a page whose main is itself the section, such as All categories. */
-main .sec, main.sec { padding:28px 0; }
-/* Phones: the hero's bottom gap, down from the template's 56px to the sections' 28px. */
+main .sec, main.sec { padding:20px 0; }
+/* Phones: the hero's bottom gap, down from the template's 56px. */
 @media (max-width:860px) { main .hero { padding-bottom:28px; } }
 /* Desktop: the hero is as tall as the shop photo plus 32px each side, not 78% of the screen.
    ponytail: the photo's size and 880/815 shape copy the template's .hero-bg; change both together. */
 @media (min-width:861px) { main .hero { min-height:calc(min(44vw, 540px) * 815 / 880 + 64px); padding-bottom:40px; } }
 main .sec-head { margin-bottom:24px; }
 main .orn { margin-top:14px; }
-.view-all { margin:-6px 0 12px; }
-.cards + .view-all { margin:14px 0 0; }
+
+/* Home page: one scrolling row per category. #main outranks the template's rules for single
+   categories (#ayurveda .card and the like), so every row looks the same. */
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+main .cat-row { padding:12px 0; }
+.cat-head { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:8px; }
+.cat-head .sec-title { font-size:clamp(20px, 2.4vw, 28px); }
+.cat-head .t2 { color:var(--dim); font-size:15px; }
+.row-scroll { position:relative; }
+#main .cat-row .cards { --show:5; --gap:16px; display:flex; flex-wrap:nowrap; justify-content:flex-start; gap:var(--gap);
+  overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; scroll-behavior:smooth; scrollbar-width:none; padding:4px 1px 10px; }
+#main .cat-row .cards::-webkit-scrollbar { display:none; }
+#main .cat-row .cards:focus-visible, .row-arrow:focus-visible { outline:3px solid var(--accent2, var(--accent)); outline-offset:2px; }
+#main .cat-row .card { display:block; flex:0 0 calc((100% - (var(--show) - 1) * var(--gap)) / var(--show)); min-width:0;
+  padding:12px 12px 16px; text-align:left; scroll-snap-align:start; transform:none; }
+#main .cat-row .card figure { height:190px; min-height:0; margin:0 0 12px; }
+#main .cat-row .card h3 { font-size:17px; }
+#main .cat-row .card p { margin-top:4px; font-size:14px; line-height:1.5; }
+/* The full description is on the category's page. The loose lines keep a cut third line's tall
+   Telugu marks from showing under the second. */
+#main .cat-row .card p:not(.t2, .amount) { line-height:1.85; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+#main .cat-row .packs { margin-top:8px; }
+#main .cat-row .card .price { margin-top:8px; }
+/* Centred on the photos: 4px row padding + 12px card padding + half the 190px photo. */
+.row-arrow { position:absolute; z-index:2; top:111px; left:-14px; transform:translateY(-50%); display:grid; place-items:center;
+  width:44px; height:44px; padding:0; border:1px solid var(--line); border-radius:50%; cursor:pointer;
+  background:var(--panel); color:var(--accent); box-shadow:0 4px 14px rgba(0,0,0,.22); }
+.cards + .row-arrow { left:auto; right:-14px; }
+.row-arrow:hover { background:var(--accent); color:var(--accent-ink); }
+.row-arrow[aria-disabled=true] { opacity:.35; cursor:default; background:var(--panel); color:var(--accent); }
+@media (max-width:1100px) { #main .cat-row .cards { --show:3.3; } }
+@media (max-width:640px) {
+  #main .cat-row .cards { --show:2.2; --gap:10px; }
+  #main .cat-row .card { padding:8px 8px 12px; }
+  #main .cat-row .card figure { height:150px; }
+  .row-arrow { top:87px; }
+}
+@media (prefers-reduced-motion: reduce) { #main .cat-row .cards { scroll-behavior:auto; } }
 /* Telugu fonts sit high in their line, leaving the menu pills bottom-heavy. Trimming the line
    to the letters' own height centres them; older browsers keep the template's padding. */
 /* Desktop only: below 860px the template turns the pills into plain text links. */

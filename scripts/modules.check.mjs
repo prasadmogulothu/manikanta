@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { ContentError, MAX_CONTENT_BYTES, prepareContent } from '../src/lib/content.ts';
-import { asset, ctaHref, safeHref, safeMapUrl, visibleNav } from '../src/lib/links.ts';
+import { asset, ctaHref, homeOrder, safeHref, safeMapUrl, visibleNav } from '../src/lib/links.ts';
 import { isFixedLink, orderMenu, setInMenu } from '../src/admin/menu.ts';
 import { canonicalOrigin, robotsTxt, shareImage, sitemapXml } from '../src/lib/seo.ts';
 import { toVars } from '../src/lib/theme.ts';
@@ -40,6 +40,12 @@ for (const bad of ['javascript:alert(1)', ' JavaScript:alert(1)', 'java\tscript:
   assert.equal(safeHref(bad), undefined, `safeHref let through ${bad}`);
 }
 for (const good of ['https://a.com', 'tel:+911', '#x', '/en', 'mailto:a@b.c']) assert.equal(safeHref(good), good);
+
+const S = (type, id, more = {}) => ({ type, config: { id, catalog: type === 'services' }, ...more });
+const shuffled = [S('intro', 'about'), S('services', 'a'), { type: 'services', config: { id: 'why' } }, S('hero', 'h'), S('services', 'off', { enabled: false }), S('services', 'b')];
+assert.deepEqual(homeOrder(shuffled).map((s) => s.config.id), ['h', 'a', 'b', 'about', 'why']);
+assert.equal(shuffled[0].config.id, 'about', 'homeOrder must not reorder the saved sections');
+assert.deepEqual(homeOrder(undefined), []);
 
 const MAP = 'https://maps.google.com/maps?q=1,2&output=embed';
 assert.equal(safeMapUrl(MAP), MAP);

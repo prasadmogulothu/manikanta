@@ -24,6 +24,11 @@ export function visibleNav(config: { nav?: any[]; sections?: any[] }): { label: 
 // The product categories visitors can see, in the owner's order.
 export const categories = (config: { sections?: any[] }) =>
   (config.sections || []).filter((s) => s.type === 'services' && s.enabled !== false && s.config?.catalog && s.config?.id);
+// The home page's order: the hero, then every category, then the rest, each group as the owner sorted it.
+export function homeOrder(sections: any[] = []) {
+  const rank = (s: any) => (s.type === 'hero' ? 0 : s.type === 'services' && s.config?.catalog ? 1 : 2);
+  return sections.filter((s) => s.enabled !== false).sort((a, b) => rank(a) - rank(b));
+}
 export const categoryName = (s: any): string => s.config.heading || s.config.heading_2 || s.config.id;
 
 export function safeMapUrl(url: unknown): string | undefined {
